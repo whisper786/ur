@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secret Video Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Courier New', monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Mobile First Design */
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            background: #2d2d2d;
+            padding: 15px;
+            border-bottom: 1px solid #00ff00;
+            text-align: center;
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        /* Sidebar - Hidden on mobile by default */
+        .sidebar {
+            width: 0;
+            background: #2d2d2d;
+            border-right: 1px solid #00ff00;
+            transition: width 0.3s;
+            overflow: hidden;
+        }
+        
+        .sidebar.active {
+            width: 200px;
+        }
+        
+        .users-list {
+            padding: 10px;
+        }
+        
+        .user {
+            padding: 8px;
+            margin: 5px 0;
+            background: #1a1a1a;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Video Container - Stack vertically on mobile */
+        .video-container {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            background: #2d2d2d;
+            border-bottom: 1px solid #00ff00;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        video {
+            background: black;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            max-width: 100%;
+        }
+        
+        /* Video grid for different devices */
+        .video-grid {
+            display: grid;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        /* Controls */
+        .controls {
+            padding: 10px;
+            background: #2d2d2d;
+            border-bottom: 1px solid #00ff00;
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        /* Chat Messages */
+        .chat-messages {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background: #1a1a1a;
+        }
+        
+        .message {
+            margin: 8px 0;
+            padding: 8px;
+            word-wrap: break-word;
+        }
+        
+        .message.system {
+            color: #ff6b6b;
+            font-style: italic;
+        }
+        
+        .message.user {
+            color: #00ff00;
+        }
+        
+        /* Input Area */
+        .input-area {
+            display: flex;
+            padding: 10px;
+            background: #2d2d2d;
+            border-top: 1px solid #00ff00;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+        
+        /* Buttons */
+        button {
+            padding: 12px 15px;
+            background: #1a1a1a;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #00ff00;
+            color: #1a1a1a;
+        }
+        
+        .btn-icon {
+            display: none;
+        }
+        
+        /* Mobile Menu Button */
+        .menu-btn {
+            position: absolute;
+            left: 10px;
+            top: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #00ff00;
+        }
+        
+        /* Responsive Design for Tablets */
+        @media (min-width: 768px) {
+            .video-container {
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .video-grid {
+                grid-template-columns: 1fr 1fr;
+                max-width: 600px;
+            }
+            
+            video {
+                width: 250px;
+                height: 188px;
+            }
+            
+            .btn-text {
+                display: inline;
+            }
+            
+            .btn-icon {
+                display: none;
+            }
+        }
+        
+        /* Responsive Design for Desktop */
+        @media (min-width: 1024px) {
+            .container {
+                flex-direction: row;
+            }
+            
+            .sidebar {
+                width: 250px;
+            }
+            
+            .sidebar.active {
+                width: 250px;
+            }
+            
+            .menu-btn {
+                display: none;
+            }
+            
+            .video-container {
+                flex-direction: row;
+            }
+            
+            .video-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            video {
+                width: 300px;
+                height: 225px;
+            }
+            
+            .controls {
+                flex-wrap: nowrap;
+            }
+            
+            button {
+                padding: 10px 15px;
+            }
+            
+            .btn-text {
+                display: inline;
+            }
+        }
+        
+        /* Small Mobile Devices */
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            button {
+                padding: 10px;
+                font-size: 12px;
+            }
+            
+            .btn-text {
+                display: none;
+            }
+            
+            .btn-icon {
+                display: inline;
+            }
+            
+            video {
+                width: 100%;
+                max-width: 280px;
+                height: 210px;
+            }
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #00ff00;
+            color: #1a1a1a;
+            padding: 10px 15px;
+            border-radius: 5px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <h1>🔒 Secret Video Chat</h1>
+        </div>
+        
+        <div class="main-content">
+            <!-- Sidebar - Users List -->
+            <div class="sidebar" id="sidebar">
+                <div class="users-list">
+                    <h3>👥 Online Users</h3>
+                    <div id="users-list">
+                        <!-- Users will appear here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Chat Area -->
+            <div class="chat-area">
+                <!-- Video Container -->
+                <div class="video-container">
+                    <div class="video-grid">
+                        <video id="localVideo" autoplay muted></video>
+                        <video id="remoteVideo" autoplay></video>
+                    </div>
+                </div>
+                
+                <!-- Control Buttons -->
+                <div class="controls">
+                    <button onclick="startCall()">
+                        <span class="btn-icon">📞</span>
+                        <span class="btn-text">Start Call</span>
+                    </button>
+                    <button onclick="endCall()">
+                        <span class="btn-icon">❌</span>
+                        <span class="btn-text">End Call</span>
+                    </button>
+                    <button onclick="toggleVideo()">
+                        <span class="btn-icon">📹</span>
+                        <span class="btn-text">Toggle Video</span>
+                    </button>
+                    <button onclick="toggleAudio()">
+                        <span class="btn-icon">🎤</span>
+                        <span class="btn-text">Toggle Audio</span>
+                    </button>
+                    <button onclick="shareLink()">
+                        <span class="btn-icon">🔗</span>
+                        <span class="btn-text">Share Link</span>
+                    </button>
+                </div>
+                
+                <!-- Chat Messages -->
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message system">🔒 Welcome to Secret Chat Room!</div>
+                    <div class="message system">💡 Share the link with your friend to start chatting</div>
+                </div>
+                
+                <!-- Message Input -->
+                <div class="input-area">
+                    <input type="text" class="message-input" id="message-input" 
+                           placeholder="Type message... (Enter to send)">
+                    <button onclick="sendMessage()">
+                        <span class="btn-icon">➤</span>
+                        <span class="btn-text">Send</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Device detection and responsive setup
+        function detectDevice() {
+            const width = window.innerWidth;
+            if (width < 768) {
+                return 'mobile';
+            } else if (width < 1024) {
+                return 'tablet';
+            } else {
+                return 'desktop';
+            }
+        }
+        
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+        
+        // Auto-close sidebar on mobile when clicking outside
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.querySelector('.menu-btn');
+            if (detectDevice() === 'mobile' && 
+                sidebar.classList.contains('active') &&
+                !sidebar.contains(event.target) &&
+                !menuBtn.contains(event.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+        
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Chat functionality
+        let username = "User_" + Math.floor(Math.random() * 1000);
+        let users = [];
+        
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(username + ": " + message, 'user');
+                input.value = '';
+                
+                // Auto-hide sidebar on mobile after sending message
+                if (detectDevice() === 'mobile') {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            }
+        }
+        
+        function addMessage(text, type = 'system') {
+            const messagesDiv = document.getElementById('chat-messages');
+            const messageElement = document.createElement('div');
+            messageElement.className = 'message ' + type;
+            messageElement.textContent = text;
+            messagesDiv.appendChild(messageElement);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function addUser(user) {
+            users.push(user);
+            updateUsersList();
+            addMessage(`🔔 ${user} joined the room`, 'system');
+            showNotification(`${user} joined the chat`);
+        }
+        
+        function removeUser(user) {
+            users = users.filter(u => u !== user);
+            updateUsersList();
+            addMessage(`🔔 ${user} left the room`, 'system');
+            showNotification(`${user} left the chat`);
+        }
+        
+        function updateUsersList() {
+            const usersList = document.getElementById('users-list');
+            usersList.innerHTML = '';
+            users.forEach(user => {
+                const userElement = document.createElement('div');
+                userElement.className = 'user';
+                userElement.textContent = '👤 ' + user;
+                usersList.appendChild(userElement);
+            });
+        }
+        
+        function shareLink() {
+            const link = window.location.href;
+            navigator.clipboard.writeText(link).then(() => {
+                addMessage('🔗 Room link copied to clipboard!', 'system');
+                showNotification('Link copied to clipboard!');
+            });
+        }
+        
+        // Video Call functionality
+        let localStream;
+        let remoteStream;
+        
+        async function startCall() {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true, 
+                    audio: true 
+                });
+                document.getElementById('localVideo').srcObject = localStream;
+                addMessage('📞 Video call started!', 'system');
+                showNotification('Call started!');
+                
+                // Add current user
+                addUser(username);
+                
+            } catch (error) {
+                console.error("Error accessing media:", error);
+                addMessage('❌ Error: Could not access camera/microphone', 'system');
+                showNotification('Camera/mic access failed!');
+            }
+        }
+        
+        function endCall() {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            addMessage('📞 Call ended', 'system');
+            showNotification('Call ended');
+            removeUser(username);
+        }
+        
+        function toggleVideo() {
+            if (localStream) {
+                const videoTrack = localStream.getVideoTracks()[0];
+                if (videoTrack) {
+                    videoTrack.enabled = !videoTrack.enabled;
+                    const status = videoTrack.enabled ? 'enabled' : 'disabled';
+                    addMessage(`📹 Video ${status}`, 'system');
+                    showNotification(`Video ${status}`);
+                }
+            }
+        }
+        
+        function toggleAudio() {
+            if (localStream) {
+                const audioTrack = localStream.getAudioTracks()[0];
+                if (audioTrack) {
+                    audioTrack.enabled = !audioTrack.enabled;
+                    const status = audioTrack.enabled ? 'enabled' : 'disabled';
+                    addMessage(`🎤 Audio ${status}`, 'system');
+                    showNotification(`Audio ${status}`);
+                }
+            }
+        }
+        
+        // Enter key for sending messages
+        document.getElementById('message-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // Auto-close sidebar on mobile when switching to landscape
+            if (detectDevice() === 'mobile') {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        });
+        
+        // Initialize device-specific settings
+        window.addEventListener('load', function() {
+            const device = detectDevice();
+            addMessage(`📱 Connected via ${device} device`, 'system');
+            
+            // Auto-show sidebar on desktop
+            if (device === 'desktop') {
+                document.getElementById('sidebar').classList.add('active');
+            }
+        });
+        
+        // Simulate another user joining (for demo)
+        setTimeout(() => {
+            addUser("Friend_123");
+            addMessage('💡 This is a demo. In real implementation, users will connect via WebRTC', 'system');
+        }, 2000);
+    </script>
+</body>
+</html>
